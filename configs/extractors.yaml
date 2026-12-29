@@ -1,0 +1,67 @@
+# The 12 extractors. `chunk` = frames per model call, `derivative` = the model outputs the BVP derivative.
+# Checkpoints are paths inside the rPPG-Toolbox checkout. Crops are `size` x `size` pixels.
+OMIT: {method: OMIT, size: 72}
+LGI: {method: LGI, size: 72}
+POS: {method: POS, size: 72}
+CHROM: {method: CHROM, size: 72}
+BP4D-pseudo_EfficientPhys:
+  architecture: EfficientPhys
+  checkpoint: final_model_release/BP4D_PseudoLabel_EfficientPhys.pth
+  inputs: [Standardized]
+  size: 72
+  chunk: 180
+  derivative: true
+  frame_depth: 10
+iBVP_EfficientPhys:
+  architecture: EfficientPhys
+  checkpoint: final_model_release/iBVP_EfficientPhys.pth
+  inputs: [Raw]
+  size: 72
+  chunk: 160
+  derivative: false
+  frame_depth: 10
+SCAMPS_FactorizePhys:
+  architecture: FactorizePhys
+  checkpoint: final_model_release/SCAMPS_FactorizePhys_FSAM_Res.pth
+  inputs: [Raw]
+  size: 72
+  chunk: 160
+  derivative: false
+PURE_iBVPNet:
+  architecture: iBVPNet
+  checkpoint: final_model_release/PURE_iBVPNet.pth
+  inputs: [Raw]
+  size: 72
+  chunk: 160
+  derivative: false
+  trained_on: PURE
+BP4D-pseudo_PhysNet:
+  architecture: PhysNet
+  checkpoint: final_model_release/BP4D_PseudoLabel_PhysNet_DiffNormalized.pth
+  inputs: [DiffNormalized]
+  size: 72
+  chunk: 128
+  derivative: true
+UBFC-rPPG_FactorizePhys:
+  architecture: FactorizePhys
+  checkpoint: final_model_release/UBFC-rPPG_FactorizePhys_FSAM_Res.pth
+  inputs: [Raw]
+  size: 72
+  chunk: 160
+  derivative: false
+  trained_on: UBFC-rPPG
+PURE_FactorizePhys:
+  architecture: FactorizePhys
+  checkpoint: final_model_release/PURE_FactorizePhys_FSAM_Res.pth
+  inputs: [Raw]
+  size: 72
+  chunk: 160
+  derivative: false
+  trained_on: PURE
+iBVP_FactorizePhys:
+  architecture: FactorizePhys
+  checkpoint: final_model_release/iBVP_FactorizePhys_FSAM_Res.pth
+  inputs: [Raw]
+  size: 72
+  chunk: 160
+  derivative: false

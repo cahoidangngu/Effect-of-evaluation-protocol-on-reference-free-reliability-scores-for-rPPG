@@ -1,0 +1,93 @@
+# Every parameter of the analysis protocol: windows, readouts, labels, scores and statistics.
+
+sampling_rate_hz: 30
+analysis_span_seconds: 80          # windows are cut inside the first 80 s of a recording
+
+# Window grids: [length, step] in seconds.
+grids:
+  default: [10, 10]
+  window_6s: [6, 6]
+  window_8s: [8, 8]
+  window_12s: [12, 12]
+  after_babac: [6, 1]
+  after_arevalillo: [12, 1]
+
+# BVP post-processing applied to a whole recording before windowing.
+postprocessing:
+  detrend_smoothness: 100
+  bandpass_order: 1
+  bandpass_hz: [0.6, 3.3]
+
+heart_rate:
+  default:                          # Hamming periodogram, parabolic peak interpolation
+    band_hz: [0.7, 3.0]
+    nfft: 8192
+  uninterpolated_peak:              # rPPG-Toolbox FFT readout
+    band_hz: [0.6, 3.3]
+  welch_peak:                       # pyVHR 2.0 defaults
+    band_hz: [0.65, 4.0]
+    nfft: 2048
+    segment_samples: 256
+    overlap_samples: 200
+    short_overlap_fraction: 0.8
+  after_babac:                      # peak of the unpadded magnitude spectrum
+    band_hz: [0.7, 3.0]
+  after_arevalillo:                 # Hann periodogram, quadratic interpolation
+    band_hz: [0.7, 4.0]
+    nfft: 8192
+  reference_range_bpm: [40, 190]    # validity range of the reference in the Babac variation
+
+labels:
+  default_threshold_bpm: 5          # error window: |HR_est - HR_ref| >= threshold
+  thresholds_bpm: {threshold_3: 3, threshold_8: 8, threshold_10: 10}
+  aami: {floor_bpm: 5, fraction_of_reference: 0.10}
+  exclusion_bands_bpm:              # windows with low <= |e| <= high are dropped; error if |e| > high
+    exclude_2_6: [2, 6]
+    exclude_3_7: [3, 7]
+    exclude_3_10: [3, 10]
+  after_arevalillo_band: exclude_2_6
+
+features:
+  band_hz: [0.7, 3.0]
+  peak_halfwidth_hz: 0.15
+  harmonic_halfwidth_bpm: 6
+  minimum_nfft: 256
+
+signal_quality:
+  bandpass_order: 6
+  bandpass_hz: [0.7, 3.5]
+
+trained_scores:                     # leave-one-subject-out
+  seed: 42
+  logistic_c: 0.5
+  logistic_max_iter: 1000
+  bagging_trees: 30
+  bagging_max_leaf_nodes: 10
+  conformal_alpha: 0.1
+  conformal_offset_bpm: 0.5
+
+evaluation:
+  seed: 42
+  bootstrap_draws: 2000             # subjects are resampled
+  ci_percentiles: [2.5, 97.5]
+  fdr_q: 0.05                       # Benjamini-Hochberg
+  equivalence_margin: 0.02          # AUROC difference
+  minimum_windows_per_class: 10
+
+levels:                             # variation level -> factor
+  threshold_3: threshold
+  threshold_8: threshold
+  threshold_10: threshold
+  aami: aami
+  exclude_2_6: borderline_exclusion
+  exclude_3_7: borderline_exclusion
+  exclude_3_10: borderline_exclusion
+  uninterpolated_peak: heart_rate_readout
+  unconstrained_peaks: heart_rate_readout
+  welch_peak: heart_rate_readout
+  elgendi_peaks: heart_rate_readout
+  window_6s: window_length
+  window_8s: window_length
+  window_12s: window_length
+  after_babac: published_variation
+  after_arevalillo: published_variation

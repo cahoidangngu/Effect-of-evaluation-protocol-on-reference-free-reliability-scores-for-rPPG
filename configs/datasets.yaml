@@ -1,0 +1,44 @@
+# The four datasets. Set `root` to the folder of the original recordings (needed for steps 1 and 2 only).
+
+ubfc_rppg:
+  name: UBFC-rPPG
+  root:
+  crop_rule: toolbox               # rPPG-Toolbox box: corner shifted, not clipped right/bottom, no face = whole frame
+  detector_device: cuda
+  torch: {deterministic: false, tf32: true}
+  device_reference: true
+
+pure:
+  name: PURE
+  root:
+  crop_rule: toolbox
+  detector_device: cuda
+  torch: {deterministic: false, tf32: true}
+  device_reference: true
+
+tspr:
+  name: TSPR
+  root:
+  subjects_file:                   # optional list of subject folder names (one per line)
+  conditions: [Headmotion, Normal, Talk]
+  crop_rule: centred_clip          # box centred on the face, clipped to the frame, previous box if no face
+  detector_device: cpu
+  torch: {deterministic: true, tf32: false}
+  device_reference: true
+  minimum_frames: 160
+
+mmpd:
+  name: MMPD
+  root:
+  crop_rule: centred_clip
+  detector_device: cpu
+  torch: {deterministic: true, tf32: false}
+  device_reference: false
+  minimum_frames: 160
+  excluded_recordings: [subject24/p24_0]
+  window_end_limit_frames: 1760    # common BVP length of all extractors on 1800-frame videos
+  maximum_flat_reference_samples: 30
+
+face:
+  box_scale: 1.5
+  redetect_every_frames: 30
